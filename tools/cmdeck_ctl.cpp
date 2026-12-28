@@ -91,7 +91,7 @@ int main(int argc, char* argv[]) {
             "usage: cmdeck_ctl [--host <ip>] [--port <p>] <cmd> [args]\n"
             "commands: discover | ping | info | hw [all|telemetry|pcie|usb|usb_rescan|i2c|audio|net|storage|edid] |\n"
             "          logs | state | screenshot <out.png> | ls [path] | cat <remote> |\n"
-            "          push <local> <remote> | pull <remote> <local> | exec \"<cmd>\" |\n"
+            "          push <local> <remote> | pull <remote> <local> | ps | run <remote.app> | kill <pid> |\n"
             "          lsdrv | loaddrv <file.drv> | deploy-efi <EFI> [--reboot] |\n"
             "          bootnext [status|arm|clear] | bootwin | reboot | poweroff"
         );
@@ -181,15 +181,35 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     if (cmd == "bootnext") {
-        String shellCmd("bootnext");
-        if (argi < argc) {
-            shellCmd.append(" ");
-            shellCmd.append(StringRef(argv[argi]));
-        }
-        String params("{\"cmd\":\"");
-        keel::discard(json_escape_append(shellCmd.as_ref(), params));
+        const StringRef action = (argi < argc) ? StringRef(argv[argi]) : StringRef("status");
+        String params("{\"action\":\"");
+        keel::discard(json_escape_append(action, params));
         params.append("\"}");
-        if (!rpc_call(host, port, "shell.exec", params.as_ref(), resp)) return 1;
+        if (!rpc_call(host, port, "sys.bootnext", params.as_ref(), resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "ps") {
+        if (!rpc_call(host, port, "proc.list", "{}", resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "kill" && argi < argc) {
+        auto pv = parse_u64(StringRef(argv[argi]), 10);
+        if (pv.is_err()) {
+            keel::println("error: invalid pid '{}'", argv[argi]);
+            return 2;
+        }
+        char pbuf[64]{};
+        if (!rpc_call(host, port, "proc.kill", format_buf(pbuf, "{{\"pid\":{}}}", pv.value()), resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "run" && argi < argc) {
+        String params("{\"path\":\"");
+        keel::discard(json_escape_append(StringRef(argv[argi]), params));
+        params.append("\"}");
+        if (!rpc_call(host, port, "proc.run", params.as_ref(), resp)) return 1;
         keel::println("{}", resp.as_ref());
         return 0;
     }
@@ -292,14 +312,6 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         keel::println("pulled {} -> {} ({} bytes)", remote_path, local_path, bytes);
-        return 0;
-    }
-    if (cmd == "exec" && argi < argc) {
-        String params("{\"cmd\":\"");
-        keel::discard(json_escape_append(StringRef(argv[argi]), params));
-        params.append("\"}");
-        if (!rpc_call(host, port, "shell.exec", params.as_ref(), resp)) return 1;
-        keel::println("{}", resp.as_ref());
         return 0;
     }
     if (cmd == "loaddrv" && argi < argc) {
