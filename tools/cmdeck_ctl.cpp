@@ -92,7 +92,8 @@ int main(int argc, char* argv[]) {
             "commands: discover | ping | info | hw [all|telemetry|pcie|usb|usb_rescan|i2c|audio|net|storage|edid] |\n"
             "          logs | state | screenshot <out.png> | ls [path] | cat <remote> |\n"
             "          push <local> <remote> | pull <remote> <local> | exec \"<cmd>\" |\n"
-            "          lsdrv | loaddrv <file.drv> | deploy-efi <EFI> [--reboot] | reboot | poweroff"
+            "          lsdrv | loaddrv <file.drv> | deploy-efi <EFI> [--reboot] |\n"
+            "          bootnext [status|arm|clear] | bootwin | reboot | poweroff"
         );
         return 2;
     }
@@ -171,6 +172,24 @@ int main(int argc, char* argv[]) {
     }
     if (cmd == "reboot") {
         if (!rpc_call(host, port, "sys.reboot", "{}", resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "bootwin") {
+        if (!rpc_call(host, port, "sys.reboot_host", "{}", resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "bootnext") {
+        String shellCmd("bootnext");
+        if (argi < argc) {
+            shellCmd.append(" ");
+            shellCmd.append(StringRef(argv[argi]));
+        }
+        String params("{\"cmd\":\"");
+        keel::discard(json_escape_append(shellCmd.as_ref(), params));
+        params.append("\"}");
+        if (!rpc_call(host, port, "shell.exec", params.as_ref(), resp)) return 1;
         keel::println("{}", resp.as_ref());
         return 0;
     }
@@ -359,7 +378,7 @@ int main(int argc, char* argv[]) {
         keel::discard(json_escape_append(staged_path, params));
         char tail[96]{};
         params.append(format_buf(tail, "\",\"crc32\":{},\"reboot\":{}}}", crc, do_reboot ? "true" : "false"));
-        if (!cli.Call("ota.deploy_efi", params.as_ref(), resp, 25000u)) {
+        if (!cli.Call("ota.deploy_efi", params.as_ref(), resp, 120000u)) {
             keel::println("error: ota.deploy_efi rpc failed or timed out");
             return 1;
         }
