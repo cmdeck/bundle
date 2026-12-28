@@ -46,8 +46,8 @@ int main(int argc, char* argv[]) {
             efi_path = StringRef(argv[++i]);
         } else if (arg == "--cmdline" && i + 1 < argc) {
             spec.cmdline.assign(StringRef(argv[++i]));
-        } else if (arg == "--kmod" && i + 1 < argc) {
-            if (!append_file_to_spec(spec, StringRef(argv[++i]), "/modules")) return 1;
+        } else if (arg == "--drv" && i + 1 < argc) {
+            if (!append_file_to_spec(spec, StringRef(argv[++i]), "/drivers")) return 1;
         } else if (arg == "--app" && i + 1 < argc) {
             if (!append_file_to_spec(spec, StringRef(argv[++i]), "/apps")) return 1;
         } else if (arg == "--script" && i + 1 < argc) {
@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
             auto v = keel::parse_u64(StringRef(argv[++i]), 10);
             if (v.is_ok()) spec.data_size_mib = v.value();
         } else {
-            keel::println("usage: cmdeck_mkusb --out <img> --efi <BOOTX64.EFI> [--cmdline <str>] [--kmod <f>] [--app <f>] [--script <f>]");
+            keel::println("usage: cmdeck_mkusb --out <img> --efi <BOOTX64.EFI> [--cmdline <str>] [--drv <f>] [--app <f>] [--script <f>]");
             return 2;
         }
     }

@@ -1,6 +1,6 @@
 ﻿# cmdeck/bundle
 
-Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** minimal bare-metal OS (`*.kmod` + `*.app` + `*.nk`).
+Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** minimal bare-metal OS (`*.drv` + `*.app` + `*.nk`).
 
 ## SAST Tools
 
@@ -12,8 +12,8 @@ Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** m
 
 | Repository | Role |
 | :--- | :--- |
-| [`cmdeck/kernel`](https://github.com/cmdeck/kernel) | Ring-0 microkernel (`x86_64` UEFI, `aarch64`, `riscv64`, `loongarch64`), `CMDECK_ABI`, signed `*.kmod` loader, VFS, `NetStack` |
-| [`cmdeck/drivers`](https://github.com/cmdeck/drivers) | Built-in and loadable `*.kmod` drivers (USB/xHCI/MSC/HID, NVMe/VMD/AHCI, NICs, I2C-HID, GPUs, HDA/USB Audio) |
+| [`cmdeck/kernel`](https://github.com/cmdeck/kernel) | Ring-0 microkernel (`x86_64` UEFI, `aarch64`, `riscv64`, `loongarch64`), `CMDECK_ABI`, signed `*.drv` loader, VFS, `NetStack` |
+| [`cmdeck/drivers`](https://github.com/cmdeck/drivers) | Built-in and loadable `*.drv` drivers (USB/xHCI/MSC/HID, NVMe/VMD/AHCI, NICs, I2C-HID, GPUs, HDA/USB Audio) |
 | [`cmdeck/sdk`](https://github.com/cmdeck/sdk) | Pure Ring-3 C++20 SDK and `cmdeck_add_app` helper for `*.app` executables |
 | [`cmdeck/shell`](https://github.com/cmdeck/shell) | GuiKit Command Deck (`TTY2`), interactive text console (`TTY1`), and `:7777` JSON-RPC / atomic OTA server |
 | [`cmdeck/apps`](https://github.com/cmdeck/apps) | First-party Ring-3 `*.app` programs and `*.nk` scripts |
@@ -21,9 +21,9 @@ Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** m
 
 ## Host Tools
 
-- **`cmdeck_sign`**: Signs ELF64 driver modules (`*.kmod`) with Ed25519 (`KMODSIG1`) and verifies signatures.
-- **`cmdeck_mkusb`**: Generates dual-partition GPT bootable USB images (`FAT32 ESP` `/boot` + `exFAT` `CMDECK_DATA` `/data`) with `cmdline.txt`, signed `*.kmod` modules, `*.app` programs, and `*.nk` scripts.
-- **`cmdeck_ctl`**: Network control CLI for `discover`, `ping`, `info`, `hw`, `logs`, `state`, `screenshot`, `ls`, `cat`, `push`, `pull`, `exec`, `lsmod`, `insmod`, chunked atomic `deploy-efi <EFI> [--reboot]`, `reboot`, and `poweroff`.
+- **`cmdeck_sign`**: Signs ELF64 driver modules (`*.drv`) with Ed25519 (`DRVSIG01`) and verifies signatures.
+- **`cmdeck_mkusb`**: Generates dual-partition GPT bootable USB images (`FAT32 ESP` `/boot` + `exFAT` `CMDECK_DATA` `/data`) with `cmdline.txt`, signed `*.drv` drivers, `*.app` programs, and `*.nk` scripts.
+- **`cmdeck_ctl`**: Network control CLI for `discover`, `ping`, `info`, `hw`, `logs`, `state`, `screenshot`, `ls`, `cat`, `push`, `pull`, `exec`, `lsdrv`, `loaddrv`, chunked atomic `deploy-efi <EFI> [--reboot]`, `reboot`, and `poweroff`.
 
 ## Quick Start
 
@@ -34,7 +34,7 @@ cmake --build build --config Release -- /m:4
 ctest --test-dir build -C Release --output-on-failure
 
 # Build bootable x86_64 USB image
-.\build\Release\cmdeck_mkusb.exe --out build\cmdeck_usb.img --efi build_bare_x86_64\shell\cmdeck_os_esp\EFI\BOOT\BOOTX64.EFI --cmdline "ip=192.168.1.77/24" --kmod build_bare_x86_64\drivers\diag.kmod --app build_bare_x86_64\apps\hello.app
+.\build\Release\cmdeck_mkusb.exe --out build\cmdeck_usb.img --efi build_bare_x86_64\shell\cmdeck_os_esp\EFI\BOOT\BOOTX64.EFI --cmdline "ip=192.168.1.77/24" --drv build_bare_x86_64\drivers\diag.drv --app build_bare_x86_64\apps\hello.app
 
 # Atomic network OTA update (after initial USB boot)
 .\build\Release\cmdeck_ctl.exe --host 192.168.1.77 deploy-efi build_bare_x86_64\shell\cmdeck_os_esp\EFI\BOOT\BOOTX64.EFI --reboot

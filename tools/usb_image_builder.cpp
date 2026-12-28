@@ -261,7 +261,7 @@ Error build_cmdeck_usb_image(cmdeck::BlockDevice& disk, const CmdeckUsbImageSpec
     auto ex_r = cmdeck::ExfatFilesystem::mount(data_part);
     if (ex_r.is_err()) return ex_r.error();
     auto& ex = *ex_r.value();
-    keel::discard(ex.create_dir("/modules"));
+    keel::discard(ex.create_dir("/drivers"));
     keel::discard(ex.create_dir("/apps"));
     keel::discard(ex.create_dir("/scripts"));
     keel::discard(ex.create_dir("/etc"));

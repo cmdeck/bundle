@@ -1,4 +1,4 @@
-#include "cmdeck/kernel/kmod.h"
+#include "cmdeck/kernel/driver_loader.h"
 #include "keel/array.h"
 #include "keel/core.h"
 #include "keel/crypto/curve25519.h"
@@ -11,7 +11,7 @@ namespace {
 
 using namespace cmdeck;
 
-// Deterministic development Ed25519 seed (paired with kernel/include/cmdeck/kernel/kmod_dev_key.h).
+// Deterministic development Ed25519 seed (paired with kernel/include/cmdeck/kernel/drv_dev_key.h).
 // Pass `--key-hex <64hex>` in production builds to sign with an external key.
 constexpr StaticArray<u8, 32> kDevSeed = {
     0xC3u, 0x4Du, 0x44u, 0x45u, 0x43u, 0x4Bu, 0x53u, 0x49u,
@@ -71,7 +71,7 @@ int main(int argc, char* argv[]) {
                 return 2;
             }
         } else {
-            keel::println("usage: cmdeck_sign --print-pubkey | --in <raw.elf> --out <out.kmod> [--key-hex <64hex>]");
+            keel::println("usage: cmdeck_sign --print-pubkey | --in <raw.elf> --out <out.drv> [--key-hex <64hex>]");
             return 2;
         }
     }
@@ -98,16 +98,16 @@ int main(int argc, char* argv[]) {
         keel::println("error: failed to read {}", in_path);
         return 1;
     }
-    auto signed_r = kmod_sign_image_with(raw_r.value().as_ref(), key_id, &ed25519_sign_cb, seed);
+    auto signed_r = drv_sign_image_with(raw_r.value().as_ref(), key_id, &ed25519_sign_cb, seed);
     if (signed_r.is_err()) {
-        keel::println("error: kmod_sign_image_with failed");
+        keel::println("error: drv_sign_image_with failed");
         return 1;
     }
 
-    kmod_clear_trusted_keys();
-    kmod_set_ed25519_verifier(&ed25519_verify_cb);
-    keel::discard(kmod_add_trusted_key(key_id, pub));
-    auto ver = kmod_verify_signed_image(signed_r.value().as_ref());
+    drv_clear_trusted_keys();
+    drv_set_ed25519_verifier(&ed25519_verify_cb);
+    keel::discard(drv_add_trusted_key(key_id, pub));
+    auto ver = drv_verify_signed_image(signed_r.value().as_ref());
     if (ver.is_err()) {
         keel::println("error: self-verification failed");
         return 1;

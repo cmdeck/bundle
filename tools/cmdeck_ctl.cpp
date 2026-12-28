@@ -11,7 +11,7 @@ namespace {
 using namespace keel;
 using guikit::remote::RemoteTcpClient;
 
-constexpr usize kInlineKmodMaxBytes = 256u * 1024u;
+constexpr usize kInlineDrvMaxBytes = 256u * 1024u;
 
 [[nodiscard]] StringRef json_escape_append(StringRef s, String& out) {
     for (usize i = 0u; i < s.size(); ++i) {
@@ -92,7 +92,7 @@ int main(int argc, char* argv[]) {
             "commands: discover | ping | info | hw [all|telemetry|pcie|usb|usb_rescan|i2c|audio|net|storage|edid] |\n"
             "          logs | state | screenshot <out.png> | ls [path] | cat <remote> |\n"
             "          push <local> <remote> | pull <remote> <local> | exec \"<cmd>\" |\n"
-            "          lsmod | insmod <file.kmod> | deploy-efi <EFI> [--reboot] | reboot | poweroff"
+            "          lsdrv | loaddrv <file.drv> | deploy-efi <EFI> [--reboot] | reboot | poweroff"
         );
         return 2;
     }
@@ -164,8 +164,8 @@ int main(int argc, char* argv[]) {
         keel::println("saved screenshot {} ({}x{}, {} bytes)", out_path, w, h, png_bytes.size());
         return 0;
     }
-    if (cmd == "lsmod") {
-        if (!rpc_call(host, port, "kmod.list", "{}", resp)) return 1;
+    if (cmd == "lsdrv") {
+        if (!rpc_call(host, port, "drv.list", "{}", resp)) return 1;
         keel::println("{}", resp.as_ref());
         return 0;
     }
@@ -283,14 +283,14 @@ int main(int argc, char* argv[]) {
         keel::println("{}", resp.as_ref());
         return 0;
     }
-    if (cmd == "insmod" && argi < argc) {
-        const StringRef mod_path(argv[argi]);
-        auto fr = fs_read_file(mod_path);
+    if (cmd == "loaddrv" && argi < argc) {
+        const StringRef drv_path(argv[argi]);
+        auto fr = fs_read_file(drv_path);
         if (fr.is_err()) {
-            keel::println("error: failed to read {}", mod_path);
+            keel::println("error: failed to read {}", drv_path);
             return 1;
         }
-        if (fr.value().size() > kInlineKmodMaxBytes) {
+        if (fr.value().size() > kInlineDrvMaxBytes) {
             RemoteTcpClient cli{};
             if (!cli.Connect(host, port, 3000u)) {
                 keel::println("error: failed to connect to {}:{}", host, port);
@@ -299,19 +299,19 @@ int main(int argc, char* argv[]) {
             String dummy;
             keel::discard(cli.Call("fs.mkdir", "{\"path\":\"/data/staging\"}", dummy, 5000u));
             String staged("/data/staging/");
-            staged.append(basename_of(mod_path));
+            staged.append(basename_of(drv_path));
             u32 crc = 0u;
             u64 bytes = 0u;
             String err;
-            if (!cli.PushFile(mod_path, staged.as_ref(), crc, bytes, err)) {
-                keel::println("error: failed to stage kmod: {}", err.as_ref());
+            if (!cli.PushFile(drv_path, staged.as_ref(), crc, bytes, err)) {
+                keel::println("error: failed to stage driver: {}", err.as_ref());
                 return 1;
             }
             String params("{\"path\":\"");
             keel::discard(json_escape_append(staged.as_ref(), params));
             params.append("\"}");
-            if (!cli.Call("kmod.load", params.as_ref(), resp, 15000u)) {
-                keel::println("error: kmod.load failed");
+            if (!cli.Call("drv.load", params.as_ref(), resp, 15000u)) {
+                keel::println("error: drv.load failed");
                 return 1;
             }
             keel::println("{}", resp.as_ref());
@@ -320,11 +320,11 @@ int main(int argc, char* argv[]) {
         String b64;
         guikit::AutomationBase64Encode(fr.value().as_ref(), b64);
         String params("{\"path\":\"");
-        keel::discard(json_escape_append(mod_path, params));
+        keel::discard(json_escape_append(drv_path, params));
         params.append("\",\"dataBase64\":\"");
         params.append(b64.as_ref());
         params.append("\"}");
-        if (!rpc_call(host, port, "kmod.load", params.as_ref(), resp)) return 1;
+        if (!rpc_call(host, port, "drv.load", params.as_ref(), resp)) return 1;
         keel::println("{}", resp.as_ref());
         return 0;
     }

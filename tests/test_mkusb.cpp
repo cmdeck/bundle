@@ -2,8 +2,8 @@
 #include "cmdeck/abi/extensions.h"
 #include "cmdeck/kernel/exfat.h"
 #include "cmdeck/kernel/fat32.h"
-#include "cmdeck/kernel/kmod.h"
-#include "cmdeck/kernel/kmod_dev_key.h"
+#include "cmdeck/kernel/driver_loader.h"
+#include "cmdeck/kernel/drv_dev_key.h"
 #include "cmdeck/kernel/partition.h"
 #include "keel/core.h"
 #include "keel/crypto/curve25519.h"
@@ -39,7 +39,7 @@ keel::i32 main() {
         else { ++failed; keel::println("[FAIL] {}", name); }
     };
 
-    // 1. Build in-memory GPT USB image with BOOTX64.EFI + signed .kmod + .app + .nk.
+    // 1. Build in-memory GPT USB image with BOOTX64.EFI + signed .drv + .app + .nk.
     CmdeckUsbImageSpec spec{};
     spec.esp_size_mib = 40u;
     spec.data_size_mib = 16u;
@@ -50,8 +50,8 @@ keel::i32 main() {
     Array<u8> raw_elf;
     raw_elf.resize(128u, 0u);
     raw_elf[0] = 0x7Fu; raw_elf[1] = 'E'; raw_elf[2] = 'L'; raw_elf[3] = 'F';
-    auto signed_kmod = kmod_sign_image_with(raw_elf.as_ref(), kCmdeckDevKeyId, &sign_cb, kDevSeed);
-    check(signed_kmod.is_ok(), "sign.kmod_ok");
+    auto signed_drv = drv_sign_image_with(raw_elf.as_ref(), kCmdeckDevKeyId, &sign_cb, kDevSeed);
+    check(signed_drv.is_ok(), "sign.drv_ok");
 
     const StaticArray<u8, 32> pub = keel::crypto::ed25519_public_key(kDevSeed);
     bool key_matches = true;
@@ -59,15 +59,15 @@ keel::i32 main() {
         if (pub[i] != kCmdeckDevPubKey[i]) { key_matches = false; break; }
     }
     check(key_matches, "sign.dev_pubkey_matches_header");
-    kmod_clear_trusted_keys();
-    kmod_set_ed25519_verifier(&verify_cb);
-    check(kmod_add_trusted_key(kCmdeckDevKeyId, pub).is_ok(), "sign.add_pub");
-    check(kmod_verify_signed_image(signed_kmod.value().as_ref()).is_ok(), "sign.verify_ed25519_ok");
+    drv_clear_trusted_keys();
+    drv_set_ed25519_verifier(&verify_cb);
+    check(drv_add_trusted_key(kCmdeckDevKeyId, pub).is_ok(), "sign.add_pub");
+    check(drv_verify_signed_image(signed_drv.value().as_ref()).is_ok(), "sign.verify_ed25519_ok");
 
-    ExtraFileEntry e_kmod{};
-    e_kmod.dest_path.assign("/modules/diag.kmod");
-    e_kmod.bytes = keel::move(signed_kmod.value());
-    spec.data_files.push_back(keel::move(e_kmod));
+    ExtraFileEntry e_drv{};
+    e_drv.dest_path.assign("/drivers/diag.drv");
+    e_drv.bytes = keel::move(signed_drv.value());
+    spec.data_files.push_back(keel::move(e_drv));
 
     ExtraFileEntry e_app{};
     e_app.dest_path.assign("/apps/hello.app");
@@ -101,7 +101,7 @@ keel::i32 main() {
         auto ex = ExfatFilesystem::mount(data_p);
         check(ex.is_ok(), "img.exfat_mount");
         if (ex.is_ok()) {
-            check(ex.value()->stat("/modules/diag.kmod").is_ok(), "img.kmod_present");
+            check(ex.value()->stat("/drivers/diag.drv").is_ok(), "img.drv_present");
             check(ex.value()->stat("/apps/hello.app").is_ok(), "img.app_present");
             check(ex.value()->stat("/scripts/welcome.nk").is_ok(), "img.nk_present");
             check(ex.value()->stat("/etc/system.json").is_ok(), "img.sysjson_present");
