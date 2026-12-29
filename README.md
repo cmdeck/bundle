@@ -15,7 +15,7 @@ Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** m
 | [`cmdeck/kernel`](https://github.com/cmdeck/kernel) | Ring-0 microkernel (`x86_64` UEFI, `aarch64`, `riscv64`, `loongarch64`), `CMDECK_ABI`, signed `*.drv` loader, VFS, `NetStack` |
 | [`cmdeck/drivers`](https://github.com/cmdeck/drivers) | Built-in and loadable `*.drv` drivers (USB/xHCI/MSC/HID, NVMe/VMD/AHCI, NICs, I2C-HID, GPUs, HDA/USB Audio) |
 | [`cmdeck/sdk`](https://github.com/cmdeck/sdk) | Pure Ring-3 C++20 SDK and `cmdeck_add_app` helper for `*.app` executables |
-| [`cmdeck/shell`](https://github.com/cmdeck/shell) | GuiKit Command Deck (`TTY2`), interactive text console (`TTY1`), and `:7777` JSON-RPC / atomic OTA server |
+| [`cmdeck/shell`](https://github.com/cmdeck/shell) | [`guikit`](https://github.com/guikit) Command Deck (`TTY2`), interactive text console (`TTY1`), and `:7777` JSON-RPC / atomic OTA server |
 | [`cmdeck/apps`](https://github.com/cmdeck/apps) | First-party Ring-3 `*.app` programs and `*.nk` scripts |
 | [`cmdeck/bundle`](https://github.com/cmdeck/bundle) | Flat CMake build orchestrator and host tools (`cmdeck_sign`, `cmdeck_mkusb`, `cmdeck_ctl`) |
 
