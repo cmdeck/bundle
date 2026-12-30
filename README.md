@@ -1,6 +1,6 @@
 ﻿# cmdeck/bundle
 
-Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** minimal bare-metal OS (`*.drv` + `*.app` + `*.nk`).
+Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** minimal bare-metal OS (`*.drv` + `*.app` + `*.m`).
 
 ## SAST Tools
 
@@ -16,13 +16,13 @@ Unified workspace, CMake superbuild, and host CLI toolchain for the **cmdeck** m
 | [`cmdeck/drivers`](https://github.com/cmdeck/drivers) | Built-in and loadable `*.drv` drivers (USB/xHCI/MSC/HID, NVMe/VMD/AHCI, NICs, I2C-HID, GPUs, HDA/USB Audio) |
 | [`cmdeck/sdk`](https://github.com/cmdeck/sdk) | Pure Ring-3 C++20 SDK and `cmdeck_add_app` helper for `*.app` executables |
 | [`cmdeck/shell`](https://github.com/cmdeck/shell) | [`guikit`](https://github.com/guikit) Command Deck (`TTY2`), interactive text console (`TTY1`), and `:7777` JSON-RPC / atomic OTA server |
-| [`cmdeck/apps`](https://github.com/cmdeck/apps) | First-party Ring-3 `*.app` programs and `*.nk` scripts |
+| [`cmdeck/apps`](https://github.com/cmdeck/apps) | First-party Ring-3 `*.app` programs and `*.m` scripts |
 | [`cmdeck/bundle`](https://github.com/cmdeck/bundle) | Flat CMake build orchestrator and host tools (`cmdeck_sign`, `cmdeck_mkusb`, `cmdeck_ctl`) |
 
 ## Host Tools
 
 - **`cmdeck_sign`**: Signs ELF64 driver modules (`*.drv`) with Ed25519 (`DRVSIG01`) and verifies signatures.
-- **`cmdeck_mkusb`**: Generates dual-partition GPT bootable USB images (`FAT32 ESP` `/boot` + `exFAT` `CMDECK_DATA` `/data`) with `cmdline.txt`, signed `*.drv` drivers, `*.app` programs, and `*.nk` scripts.
+- **`cmdeck_mkusb`**: Generates dual-partition GPT bootable USB images (`FAT32 ESP` `/boot` + `exFAT` `CMDECK_DATA` `/data`) with `cmdline.txt`, signed `*.drv` drivers, `*.app` programs, and `*.m` scripts.
 - **`cmdeck_ctl`**: Network control CLI for `discover`, `ping`, `info`, `hw`, `logs`, `state`, `screenshot`, `ls`, `cat`, `push`, `pull`, `exec`, `lsdrv`, `loaddrv`, chunked atomic `deploy-efi <EFI> [--reboot]`, `reboot`, and `poweroff`.
 
 ## Quick Start

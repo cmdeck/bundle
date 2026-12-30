@@ -267,8 +267,8 @@ Error build_cmdeck_usb_image(cmdeck::BlockDevice& disk, const CmdeckUsbImageSpec
     keel::discard(ex.create_dir("/etc"));
     keel::discard(write_whole_text(ex, "/etc/system.json",
                                    "{\n  \"os\": \"cmdeck\",\n  \"version\": \"0.1.0\",\n  \"port\": 7777\n}\n"));
-    keel::discard(write_whole_text(ex, "/scripts/welcome.nk",
-                                   "# cmdeck NumKit welcome script (*.nk)\n# VM runtime attaches in Stage 4.\n"));
+    keel::discard(write_whole_text(ex, "/scripts/welcome.m",
+                                   "% cmdeck M welcome script (*.m)\ndisp(uname);\n"));
     for (usize i = 0u; i < spec.data_files.size(); ++i) {
         const auto& ef = spec.data_files[i];
         if ((err = write_whole_file(ex, ef.dest_path.as_ref(), ef.bytes.as_ref())).is_err()) return err;

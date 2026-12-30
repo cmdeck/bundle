@@ -39,7 +39,7 @@ keel::i32 main() {
         else { ++failed; keel::println("[FAIL] {}", name); }
     };
 
-    // 1. Build in-memory GPT USB image with BOOTX64.EFI + signed .drv + .app + .nk.
+    // 1. Build in-memory GPT USB image with BOOTX64.EFI + signed .drv + .app + .m.
     CmdeckUsbImageSpec spec{};
     spec.esp_size_mib = 40u;
     spec.data_size_mib = 16u;
@@ -103,7 +103,7 @@ keel::i32 main() {
         if (ex.is_ok()) {
             check(ex.value()->stat("/drivers/diag.drv").is_ok(), "img.drv_present");
             check(ex.value()->stat("/apps/hello.app").is_ok(), "img.app_present");
-            check(ex.value()->stat("/scripts/welcome.nk").is_ok(), "img.nk_present");
+            check(ex.value()->stat("/scripts/welcome.m").is_ok(), "img.m_present");
             check(ex.value()->stat("/etc/system.json").is_ok(), "img.sysjson_present");
         }
     }
