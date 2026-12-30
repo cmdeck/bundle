@@ -67,7 +67,7 @@ private:
     keel::Thread m_thread{};
 };
 
-/// Host TCP+UDP client used by `guikit_ctl` and `test_remote_ctl`.
+/// Host TCP+UDP client used by `cmdeck_ctl` and `test_remote_ctl`.
 class RemoteTcpClient {
 public:
     RemoteTcpClient() noexcept = default;
