@@ -837,7 +837,7 @@ bool RemoteTcpClient::PushFile(
     vw.field("path", remotePath);
     vw.end_object();
     vw.finish();
-    if (!Call("fs.verify_crc32", vParams.as_ref(), resp, 8000u)) {
+    if (!Call("fs.verify_crc32", vParams.as_ref(), resp, 30000u)) {
         outErr.assign("fs.verify_crc32 failed");
         return false;
     }

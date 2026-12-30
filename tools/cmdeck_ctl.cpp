@@ -90,8 +90,8 @@ int main(int argc, char* argv[]) {
         keel::println(
             "usage: cmdeck_ctl [--host <ip>] [--port <p>] <cmd> [args]\n"
             "commands: discover | ping | info | hw [all|telemetry|pcie|usb|usb_rescan|i2c|audio|net|storage|edid] |\n"
-            "          logs | state | screenshot <out.png> | ls [path] | cat <remote> |\n"
-            "          push <local> <remote> | pull <remote> <local> | ps | run <remote.app> | kill <pid> |\n"
+            "          mtu [<bytes>] | logs | state | screenshot <out.png> | ls [path] | cat <remote> |\n"
+            "          push <local> <remote> | pull <remote> <local> | ps | run <remote.app> | spawn <remote.app> | kill <pid> |\n"
             "          lsdrv | loaddrv <file.drv> | deploy-efi <EFI> [--reboot] |\n"
             "          bootnext [status|arm|clear] | bootwin | reboot | poweroff"
         );
@@ -115,6 +115,22 @@ int main(int argc, char* argv[]) {
 
     if (cmd == "ping") {
         if (!rpc_call(host, port, "sys.ping", "{}", resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "mtu") {
+        if (argi >= argc) {
+            if (!rpc_call(host, port, "hw.net", "{}", resp)) return 1;
+            keel::println("{}", resp.as_ref());
+            return 0;
+        }
+        auto mv = parse_u64(StringRef(argv[argi]), 10);
+        if (mv.is_err()) {
+            keel::println("error: invalid mtu '{}'", argv[argi]);
+            return 2;
+        }
+        char pbuf[64]{};
+        if (!rpc_call(host, port, "hw.set_mtu", format_buf(pbuf, "{{\"mtu\":{}}}", mv.value()), resp)) return 1;
         keel::println("{}", resp.as_ref());
         return 0;
     }
@@ -202,6 +218,14 @@ int main(int argc, char* argv[]) {
         }
         char pbuf[64]{};
         if (!rpc_call(host, port, "proc.kill", format_buf(pbuf, "{{\"pid\":{}}}", pv.value()), resp)) return 1;
+        keel::println("{}", resp.as_ref());
+        return 0;
+    }
+    if (cmd == "spawn" && argi < argc) {
+        String params("{\"path\":\"");
+        keel::discard(json_escape_append(StringRef(argv[argi]), params));
+        params.append("\"}");
+        if (!rpc_call(host, port, "proc.spawn", params.as_ref(), resp)) return 1;
         keel::println("{}", resp.as_ref());
         return 0;
     }
