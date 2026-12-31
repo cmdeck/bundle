@@ -41,6 +41,7 @@ keel::i32 main() {
 
     // 1. Build in-memory GPT USB image with BOOTX64.EFI + signed .drv + .app + .m.
     CmdeckUsbImageSpec spec{};
+    check(spec.esp_size_mib == 256u, "spec.default_esp_256_mib");
     spec.esp_size_mib = 40u;
     spec.data_size_mib = 16u;
     spec.cmdline.assign("ip=192.168.1.77/24");

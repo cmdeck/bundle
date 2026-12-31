@@ -17,7 +17,7 @@ struct ExtraFileEntry {
 };
 
 struct CmdeckUsbImageSpec {
-    u64 esp_size_mib = 48u;
+    u64 esp_size_mib = 256u;
     u64 data_size_mib = 32u;
     String cmdline{};
     Array<u8> boot_efi{};
